@@ -1,0 +1,20 @@
+작은 mcp 서버 만들기
+
+MCP 3 대 요소
+1. tools
+2. resource (db 데이터 / 각종 외부 데이터)
+3. Prompt
+
+1. 필수 패키지
+ pip install fastmcp
+
+2. 확인
+ python -c "import fastmcp; print(fastmcp.__version__)"
+
+MCP 는 stdio 기반
+즉 
+stdin => 요청
+stdout => 응답
+
+따라서 LLM 없이도 JSON-RPC 형식이면 
+MCP 서버의 tool 을 호출해서 사용이 가능하다
