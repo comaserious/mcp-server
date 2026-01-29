@@ -1,0 +1,88 @@
+현재까지는 LLM 과 동일한 서버상에 존재하는 mcp 서버를 사용하는 
+In-process MCP 방식으로 
+
+학습/개발 초기단계에서 많이 사용하는 패턴
+
+다면 실제로 MCP 서버를 따로 구현하여 사용할때는 transport 값만 인스턴스에서 연결하기만 하면 되는데 
+
+[transport
+]
+Client(FastMCP 인스턴스)      ← in-process
+Client("http://...")          ← HTTP/SSE
+Client(Path("server.py"))     ← stdio
+Client(MCPConfig)             ← 설정 기반
+
+1. HTTP/SSE (가장 일반적, 실서비스용)
+
+**SERVER**
+
+```python
+mcp = FastMCP("math-tools")
+
+@mcp.tool()
+def add_numbers(a: int, b: int) -> int:
+    return a + b
+
+mcp.run(host="0.0.0.0", port=9000)
+```
+
+**CLIENT**
+
+```python
+from fastmcp import Client
+
+client = Client("http://localhost:9000")
+```
+
+2. stdio
+
+**SERVER**
+
+```
+python server.py
+```
+
+```
+from pathlib import Path
+from fastmcp import Client
+
+client = Client(Path("server.py"))
+```
+
+가장 비추
+
+3. MCPConfig (설정 파일 기반)
+
+client = Client({
+    "transport": "http",
+    "url": "http://mcp-math:9000"
+})
+
+1번과 거의 동일한 방식
+
+
+mcp 서버를 실행하기 위허서는 서브프로세스를 띄워야하는데
+실행 명령어는 
+
+**SERVER**
+
+```bash
+fastmcp run <서버모듈>.py:mcp --transport http --port <원하는 포트>
+```
+
+아니면
+```
+if __name__ == "__main__":
+    mcp.run(transport="http", host="0.0.0.0" , port=9000)
+```
+
+아니면
+
+
+**CLIENT**
+
+```python
+client = Client(http://localhost:9000/mcp)
+```
+
+

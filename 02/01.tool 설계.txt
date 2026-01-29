@@ -1,0 +1,74 @@
+[1. TOOL 이름 규칙]
+
+동사 + 대상 + (선택적 범위)
+
+[2. 인자이름은 자연어 그대로]
+
+나쁜예
+@mcp.tool()
+def add_numbers(x , y)
+
+타입힌트를 넣어서 더욱 명확하게 해주는 방식도 좋은 방식이다.
+
+@mcp.tool()
+def add_numbers(x: int, y: int)
+
+또는 더욱 명확하게
+@mcp.tool()
+def add_numbers(first_number: int, second_number: int)
+
+인자명도 의미 벡터에 들어가기에 인자명을 최대한 정확하고 명확한 자연어 + 타입힌트 
+로 하면 LLM 이 TOOL 을 선택함에 있어 좋은 재료가 될 수 있다
+
+[3. 설명(docstring) 은 "언제 쓰는지" 위주]
+
+BAD 
+"""
+본 함수는 다양한 연산을 수행할 수 있으며 ...
+"""
+이런식의 쓸모없는 설명은 없어야한다.
+
+GOOD
+"""
+두 개의 숫자를 입력받아
+합계를 계산할 때 사용합니다.
+"""
+
+[4. TOOL 하나는 의도 하나]
+즉 의도단위로 TOOL 을 작성해야함
+만능 TOOL 은 의미가 없음
+
+def calculate(operaion: str, a: int, b: int)
+이런식의 모든 기능을 수행할 수 있는 TOOL 은 의미가 없고 
+LLM 이 파악하기에도 좋지 않음
+
+def add_numbers(a: int, b: int)
+def substract_numbers(a: int, b: int)
+
+MCP 에서 TOOL 이 많은건 문제가 되지 않음
+오히려 분리할 수록 정확도 상승함
+
+[5. 출력 타입을 명확하게 ]
+def add_numbers(a: int, b: int) -> int:
+
+반환 타입은 LLM이 후처리할 때 중요
+JSON / dict / list 도 OK
+
+GOOD EXAMPLE
+
+@mcp.tool()
+def translate_html_page(
+    html: str,
+    target_language: str
+) -> dict:
+    """
+    HTML 문서를 지정한 언어로 번역합니다.
+    레이아웃은 유지하고 텍스트만 번역합니다.
+    """
+    ...
+
+요약하자면 
+Tool 이름 = 검색 키워드
+설명 = 확신 강화
+인자명 = 의미 힌트
+Tool은 작게, 많이
